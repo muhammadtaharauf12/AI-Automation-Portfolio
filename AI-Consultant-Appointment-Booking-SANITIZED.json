@@ -1,0 +1,456 @@
+{
+  "name": "AI Consultant Appointment Booking & Reminder System",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consultant-booking",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -320,
+        0
+      ],
+      "id": "5b2e98ce-fdf0-4580-b904-280fe2805ef4",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID",
+          "mode": "list"
+        },
+        "start": "={{ DateTime.fromISO($json.body.appointmentDate + 'T' + $json.body.appointmentTime, { zone: 'Asia/Karachi' }).toISO() }}",
+        "end": "={{ DateTime.fromISO($json.body.appointmentDate + 'T' + $json.body.appointmentTime, { zone: 'Asia/Karachi' }).plus({ minutes: Number($json.body.duration) }).toISO() }}",
+        "additionalFields": {
+          "description": "={{ 'Client: ' + $json.body.clientName + '\\nEmail: ' + $json.body.email + '\\nPhone: ' + $json.body.phone }}",
+          "summary": "={{ $json.body.meetingType + ' - ' + $json.body.clientName }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        512,
+        16
+      ],
+      "id": "d8f14ac6-be6f-45d6-bfee-843db69d0ede",
+      "name": "Create an event"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "Your Consultation Appointment is Confirmed!",
+        "emailType": "text",
+        "message": "=Hi {{ $('Webhook').item.json.body.clientName }},\n\nThank you for booking a consultation with us.\n\nYour appointment has been scheduled successfully.\n\nAppointment Details:\n\nMeeting: {{ $('Webhook').item.json.body.meetingType }}\nDate: {{ $('Webhook').item.json.body.appointmentDate }}\nTime: {{ $('Webhook').item.json.body.appointmentTime }}\nDuration: {{ $('Webhook').item.json.body.duration }} minutes\n\nIf you have any questions or need to reschedule, simply reply to this email.\n\nLooking forward to speaking with you.\n\nBest regards,\nConsultant Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        800,
+        16
+      ],
+      "id": "a0610492-4945-4cec-a8d9-e8569f391003",
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Appointments"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Booking ID": "={{ $('Create an event').item.json.id }}",
+            "Client Name": "={{ $('Webhook').item.json.body.clientName }}",
+            "Email": "={{ $('Webhook').item.json.body.email }}",
+            "Phone": "={{ $('Webhook').item.json.body.phone }}",
+            "Meeting Type": "={{ $('Webhook').item.json.body.meetingType }}",
+            "Appointment Date": "={{ $('Webhook').item.json.body.appointmentDate }}",
+            "Appointment Time": "={{ $('Webhook').item.json.body.appointmentTime }}",
+            "Duration": "={{ $('Webhook').item.json.body.duration }}",
+            " Status": "={{ $('Create an event').item.json.status }}",
+            "Reminder 24h": "=pending",
+            "Reminder 1h": "=pending"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Booking ID",
+              "displayName": "Booking ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Name",
+              "displayName": "Client Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Meeting Type",
+              "displayName": "Meeting Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment Date",
+              "displayName": "Appointment Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment Time",
+              "displayName": "Appointment Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duration",
+              "displayName": "Duration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Status",
+              "displayName": " Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reminder 24h",
+              "displayName": "Reminder 24h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reminder 1h",
+              "displayName": "Reminder 1h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1088,
+        16
+      ],
+      "id": "e2c7ded9-aba6-4dfc-8760-532be2454129",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ DateTime.fromISO($('Webhook').item.json.body.appointmentDate + 'T' + $('Webhook').item.json.body.appointmentTime, { zone: 'Asia/Karachi' }).minus({ hours: 24 }).toISO() }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        1344,
+        16
+      ],
+      "id": "7550fa2e-58c3-4e67-bb03-79b7e1bc7517",
+      "name": "Wait"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "Reminder: Your Consultation is Tomorrow!",
+        "emailType": "text",
+        "message": "=Hello {{ $('Webhook').item.json.body.clientName }},  This is a friendly reminder that your consultation is scheduled for tomorrow.  Appointment Details:  Meeting: {{ $('Webhook').item.json.body.meetingType }} Date: {{ $('Webhook').item.json.body.appointmentDate }} Time: {{ $('Webhook').item.json.body.appointmentTime }}  We look forward to meeting you!  Best Regards, Consultant Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1568,
+        16
+      ],
+      "id": "195bfa78-9050-4ade-a5da-c70eab8d16fa",
+      "name": "Send a message1"
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ DateTime.fromISO($('Webhook').item.json.body.appointmentDate + 'T' + $('Webhook').item.json.body.appointmentTime, { zone: 'Asia/Karachi' }).minus({ hours: 1 }).toISO() }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        1792,
+        16
+      ],
+      "id": "14b9a9f7-0289-4a80-b8cd-aba45e03b6f4",
+      "name": "Wait1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "Reminder: Your Consultation Starts in 1 Hour!",
+        "emailType": "text",
+        "message": "=Hello {{ $('Webhook').item.json.body.clientName }},  This is a reminder that your consultation starts in approximately one hour.  Appointment Details:  Meeting: {{ $('Webhook').item.json.body.meetingType }} Date: {{ $('Webhook').item.json.body.appointmentDate }} Time: {{ $('Webhook').item.json.body.appointmentTime }}  Please be ready for your scheduled meeting.  Looking forward to speaking with you!  Best Regards, Consultant Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        2080,
+        16
+      ],
+      "id": "ee113fe6-3792-4d1a-ad77-6dd0a3f4947e",
+      "name": "Send a message2"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID",
+          "mode": "list"
+        },
+        "timeMin": "={{ DateTime.fromISO($json.body.appointmentDate + 'T' + $json.body.appointmentTime, { zone: 'Asia/Karachi' }).toISO() }}",
+        "timeMax": "={{ DateTime.fromISO($json.body.appointmentDate + 'T' + $json.body.appointmentTime, { zone: 'Asia/Karachi' }).plus({ minutes: Number($json.body.duration) }).toISO() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "155e074d-caf3-48ee-946b-ab88bd64d0bf",
+      "name": "Get many events",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0c8a9398-1679-4b21-9682-57bdc23a15e6",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        160,
+        0
+      ],
+      "id": "e8187155-7d07-4b5e-8073-7e3fd8580cad",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "Appointment Time Already Booked",
+        "emailType": "text",
+        "message": "=Hello {{ $('Webhook').item.json.body.clientName }},  Unfortunately, your selected appointment slot is already booked.  Please choose another date or time so we can schedule your consultation.  Thank you, Consultant Support Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        -96
+      ],
+      "id": "c4259a9d-6c1a-497d-871a-c8be6e36271c",
+      "name": "Send a message3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get many events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
